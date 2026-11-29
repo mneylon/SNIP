@@ -25,3 +25,6 @@ jobs:
         with:
           name: composer-lock-php-${{ matrix.php }}
           path: composer.lock
+
+      - run: php -l htdocs/application/migrations/20261129000001_admin_credentials.php
+      - run: php tests/admin-schema-smoke.php
