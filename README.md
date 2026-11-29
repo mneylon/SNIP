@@ -113,3 +113,8 @@ Note that, due to the vast amount of modifications, compatibility with older pro
 
 Copy your `application/config/snip.php` / `stikked.php` / `stiqued.php` config file away. Upload the new version.
 If you're upgrading from another project, compare the differences between `stikked.php` / `stiqued.php` and the new `snip.php`, and make the necessary adjustments.
+
+
+## Fork development status
+
+The administration passkey prototype is isolated from released SNIP. See [prototype scope, dependency checks, security requirements and next steps](doc/admin-passkeys.md). No new authentication interface is available yet. Existing installation and upgrade guidance above describes the upstream baseline, not a new release. Follow the [contribution documentation](doc/) and preserve existing data and interfaces.
