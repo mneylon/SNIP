@@ -1,0 +1,40 @@
+name: Administration schema integration
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  mariadb:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    container: php:${{ matrix.php }}-cli
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-only
+          MARIADB_DATABASE: snip
+          MARIADB_USER: snip
+          MARIADB_PASSWORD: ci-test-only
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker-php-ext-install mysqli
+      - name: Configure disposable test application
+        run: |
+          cp htdocs/application/config/snip.php.dist htdocs/application/config/snip.php
+          printf '\n$config["db_hostname"]="mariadb";\n$config["db_password"]="ci-test-only";\n$config["db_prefix"]="ci_";\n' >> htdocs/application/config/snip.php
+          cp tests/fixtures/Admin_schema_ci.php htdocs/application/controllers/Admin_schema_ci.php
+      - name: Run real migration and database assertions
+        env:
+          CI_ENV: testing
+          SNIP_SCHEMA_CI: '1'
+        run: |
+          php -l htdocs/application/controllers/Admin_schema_ci.php
+          php htdocs/index.php admin_schema_ci index > /tmp/schema-result.txt 2>&1 || { cat /tmp/schema-result.txt; exit 1; }
+          cat /tmp/schema-result.txt
+          grep -Fx 'PASS: MariaDB schema integration' /tmp/schema-result.txt
