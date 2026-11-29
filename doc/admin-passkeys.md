@@ -1,0 +1,12 @@
+# Administration passkey prototype
+
+Development only; no authentication endpoints are implemented yet. Branch feature/admin-passkeys starts from SNIP v1.1.2 revision 9482bc91f1369a8cd4810f2b94543eaf8a5f7f41. Composer manifest selects web-auth/webauthn-lib ~5.3.17, with PHP >=8.4 for this prototype only. The existing application runtime requirements have not been changed. MIT dependency notices must be retained alongside SNIP's GPL licence. See https://packagist.org/packages/web-auth/webauthn-lib and https://github.com/web-auth/webauthn-framework.
+
+## Build and tests
+Run composer validate --strict --no-check-lock, composer update --no-interaction --no-plugins --no-scripts --prefer-dist, composer audit --locked, composer check-platform-reqs. CI tests PHP 8.4/8.5. Run 46293251270 passed these four checks on both PHP versions but failed an outdated class-name smoke test. Commit 6958f07 uses the current serializer factory and preserves generated lockfiles. Corrected run not yet verified. Resolve and commit one reviewed lockfile, then use composer install for reproducible builds. Keep vendor files outside public webroot.
+
+## Next implementation
+Reuse existing CodeIgniter conventions after inspecting the actual migration mechanism, session security and configuration. Implement credential repository and schema, CLI-only initial enrolment/recovery, session-bound one-use challenges, exact configured origin/RP ID, required user verification, registration and assertion using the library validators, credential revocation, secure session rotation, CSRF, POST-only administrative mutations, rate limiting, logout and audit events. No custom cryptography. Separate staging credentials; fallback authentication design remains open. Test actual ceremony success and failure, replay, origin mismatch, revocation, recovery, unauthorised routes, public functionality and migration compatibility. No production rollout or legacy-admin retirement until all security and release gates pass. No deployment or rollback performed.
+
+## Contribution requirements
+Use maintained dependencies, review licences and advisories, keep secrets and personal data out of Git, preserve existing behaviour and data, document migration and rollback, test changes and maintain a current handover. Aim for WCAG 2.2 AA and lightweight mobile-first UI. No production details or sensitive security findings in this public repository.
