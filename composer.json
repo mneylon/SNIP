@@ -1,0 +1,13 @@
+{
+  "name": "mneylon/snip",
+  "description": "SNIP pastebin WebAuthn dependency prototype",
+  "type": "project",
+  "require": {
+    "php": ">=8.4",
+    "web-auth/webauthn-lib": "5.3.17"
+  },
+  "config": {
+    "allow-plugins": false,
+    "sort-packages": true
+  }
+}
