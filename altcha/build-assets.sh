@@ -8,4 +8,4 @@ dest=../htdocs/static/altcha
 mkdir -p "$dest"
 install -m 0644 node_modules/altcha/dist/main/altcha.js "$dest/altcha.js"
 test -s "$dest/altcha.js"
-install -m 0644 node_modules/altcha/LICENSE "$dest/LICENSE.altcha"
+install -m 0644 node_modules/altcha/LICENSE.txt "$dest/LICENSE.altcha"
