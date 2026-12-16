@@ -327,6 +327,11 @@ $config['disable_about'] = false;
  **/
 $config['private_only'] = false;
 $config['enable_captcha'] = true;
+// Self-hosted ALTCHA (Bootstrap 5 only until other themes are integrated).
+// Install server library and local browser assets before enabling.
+$config['enable_altcha'] = false;
+$config['altcha_signing_secret'] = '';
+$config['altcha_key_secret'] = '';
 $config['captcha_length'] = 6;
 $config['recaptcha_publickey'] = '';
 $config['recaptcha_privatekey'] = '';
