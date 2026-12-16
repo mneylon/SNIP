@@ -64,6 +64,7 @@ $route['view/embed/:any'] = 'main/embed';
 $route['view/qr/:any'] = 'main/qr';
 $route['view/download/:any'] = 'main/download';
 $route['view/captcha'] = 'main/captcha';
+$route['view/altcha'] = 'main/altcha_challenge';
 $route['view/:any'] = 'main/view';
 $route['view/:any/:num'] = 'main/view';
 $route['view/:any/diff'] = 'main/view';
