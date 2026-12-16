@@ -146,7 +146,13 @@
                         <input type="hidden" value="<?php echo $reply; ?>" name="reply" />
                     <?php } ?>
 
-                    <?php if ($this->config->item('enable_captcha') && $this->session->userdata('is_human') === null) { ?>
+                    <?php if (config_item('enable_altcha') === true) { ?>
+                        <div class="mb-4">
+                            <script type="module" src="<?php echo html_escape(base_url('static/altcha/altcha.js')); ?>"></script>
+                            <altcha-widget name="altcha" challenge="<?php echo html_escape(site_url('view/altcha')); ?>" auto="off" configuration='{"humanInteractionSignature":false,"serverVerificationFields":false,"serverVerificationTimeZone":false,"workers":2}'></altcha-widget>
+                            <noscript><p>JavaScript is required for spam verification.</p></noscript>
+                        </div>
+                    <?php } elseif ($this->config->item('enable_captcha') && $this->session->userdata('is_human') === null) { ?>
                         <div class="mb-4">
                             <label for="captcha" class="form-label">
                                 <?php echo lang('paste_spam'); ?>
