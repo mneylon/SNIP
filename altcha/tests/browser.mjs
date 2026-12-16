@@ -14,8 +14,9 @@ try {
     });
     page.on('pageerror', e => console.error('Browser error:', e.message));
     await page.goto(origin + '/');
-    await page.locator('.altcha-checkbox input').check({timeout:30000});
+    await page.locator('.altcha-checkbox input').click({timeout:30000});
     await page.waitForFunction(() => !!document.querySelector('input[name="altcha"]')?.value, { }, {timeout:90000});
+    assert.equal(await page.locator('.altcha-checkbox input').isChecked(), true);
     const payload = await page.locator('input[name="altcha"]').inputValue();
     const other = await browser.newContext();
     assert.equal((await other.request.post(origin+'/verify',{form:{altcha:payload}})).status(),403);
