@@ -681,6 +681,38 @@ class Main extends CI_Controller
         }
     }
 
+    private function altcha_service()
+    {
+        $root = dirname(FCPATH) . '/altcha';
+        require_once $root . '/vendor/autoload.php';
+        require_once $root . '/ChallengeService.php';
+        return new \Snip\AntiSpam\ChallengeService(
+            (string) config_item('altcha_signing_secret'),
+            (string) config_item('altcha_key_secret')
+        );
+    }
+
+    public function altcha_challenge()
+    {
+        if (config_item('enable_altcha') !== true || $this->input->method() !== 'get') {
+            show_404();
+            return;
+        }
+        $this->_valid_authentication();
+        $this->output->set_header('Cache-Control: no-store');
+        try {
+            $state = [];
+            $challenge = $this->altcha_service()->issue($state);
+            $this->session->set_userdata('altcha_challenge', $state);
+            $this->output->set_content_type('application/json')
+                ->set_output(json_encode($challenge, JSON_THROW_ON_ERROR));
+        } catch (\Throwable $e) {
+            log_message('error', 'ALTCHA challenge generation failed');
+            $this->output->set_status_header(503)->set_content_type('application/json')
+                ->set_output('{"error":"Verification unavailable"}');
+        }
+    }
+
     public function captcha()
     {
         $this->load->helper('captcha');
@@ -714,6 +746,24 @@ class Main extends CI_Controller
 
     public function _valid_captcha($text)
     {
+        if (config_item('enable_altcha') === true) {
+            if (isset($this->form_validation)) {
+                $this->form_validation->set_message('_valid_captcha', lang('captcha'));
+            }
+            try {
+                $state = $this->session->userdata('altcha_challenge');
+                $state = is_array($state) ? $state : [];
+                if (!$this->altcha_service()->verify($this->input->post('altcha'), $state)) {
+                    return false;
+                }
+                $this->session->unset_userdata('altcha_challenge');
+                return true;
+            } catch (\Throwable $e) {
+                log_message('error', 'ALTCHA verification unavailable');
+                return false;
+            }
+        }
+
 
         if (config_item('enable_captcha') && $this->session->userdata('is_human') === null) {
 
