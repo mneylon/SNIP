@@ -160,6 +160,7 @@ ST.crypto = function () {
             'lang': $('#lang').val(),
             'expire': $('#expire').val(),
             'captcha': $('#captcha').val(),
+            'altcha': $('input[name=altcha]').val(),
             'reply': $('input[name=reply]').val()
         },
         function (redirect_url) {
