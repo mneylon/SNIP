@@ -47,3 +47,34 @@ jobs:
             altcha/package-lock.json
             htdocs/static/altcha/
           if-no-files-found: error
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: composer update --no-interaction --no-plugins --no-scripts --prefer-dist
+        working-directory: altcha
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        working-directory: altcha
+      - run: bash altcha/build-assets.sh
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.65.2
+        working-directory: altcha
+      - run: npx playwright install --with-deps chromium
+        working-directory: altcha
+      - name: Browser verification against real PHP service
+        run: |
+          php -S 127.0.0.1:8765 altcha/tests/router.php > /tmp/altcha-fixture.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/altcha-fixture.log' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node altcha/tests/browser.mjs
