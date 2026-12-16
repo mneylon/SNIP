@@ -27,3 +27,23 @@ jobs:
       - run: composer check-platform-reqs
         working-directory: altcha
       - run: php -l altcha/ChallengeService.php && php -l altcha/tests/smoke.php && php altcha/tests/smoke.php
+      - run: php -l htdocs/application/controllers/Main.php && php -l htdocs/application/config/routes.php && php -l htdocs/application/config/snip.php.dist && php -l htdocs/themes/bootstrap5/views/defaults/paste_form.php
+      - run: node --check htdocs/themes/bootstrap5/js/snip.js
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        working-directory: altcha
+      - run: bash altcha/build-assets.sh
+      - run: node --input-type=module --check < htdocs/static/altcha/altcha.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: altcha-widget-and-lock
+          path: |
+            altcha/package-lock.json
+            htdocs/static/altcha/
+          if-no-files-found: error
