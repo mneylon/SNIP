@@ -1,0 +1,29 @@
+name: ALTCHA backend smoke
+on:
+  push:
+    branches: [feature/altcha]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          coverage: none
+      - run: composer validate --strict --no-check-lock
+        working-directory: altcha
+      - run: composer update --no-interaction --no-plugins --no-scripts --prefer-dist
+        working-directory: altcha
+      - run: composer audit --locked
+        working-directory: altcha
+      - run: composer check-platform-reqs
+        working-directory: altcha
+      - run: php -l altcha/ChallengeService.php && php -l altcha/tests/smoke.php && php altcha/tests/smoke.php
