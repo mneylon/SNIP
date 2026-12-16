@@ -1,0 +1,8 @@
+{
+  "name": "snip-altcha-assets",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "altcha": "3.9.0"
+  }
+}
